@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🚜 TARIM TÜRKİYE 2026 – Envanter + Bilgi Oyunu</title>
+    <!-- Font Awesome ikonlar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #e0e9cc;
+            min-height: 100vh;
+            padding: 2rem 1.2rem;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 3rem;
+            color: #1f4f1f;
+            text-shadow: 3px 3px 0 #bd9e6b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .header h1 span {
+            background: #7b5e3b;
+            color: #f9e7b3;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-size: 2.2rem;
+            box-shadow: 0 8px 0 #4f3e26;
+        }
+        .header p {
+            font-size: 1.3rem;
+            background: #fcf8e7;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            border: 3px solid #5a7a3a;
+            display: inline-block;
+            margin-top: 1rem;
+            box-shadow: 0 5px 0 #3f5a2e;
+        }
+        .source-badge {
+            background: #2d4a2d;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 0.8rem;
+            font-size: 1rem;
+            border: 2px solid gold;
+        }
+
+        /* ---------- OYUN BÖLÜMÜ ---------- */
+        .oyun-kapsayici {
+            background: #fff8e7;
+            border-radius: 60px 60px 40px 40px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 0 #2c3e2c, 0 30px 30px rgba(0,0,0,0.3);
+            border: 6px solid #d4a373;
+            margin-bottom: 3rem;
+        }
+        .istatistik {
+            display: flex;
+            justify-content: space-between;
+            background: #ddcba8;
+            border: 5px solid #7b5e3b;
+            border-radius: 50px;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: #1f3a1f;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .istatistik div {
+            background: #ffe9c7;
+            padding: 10px 25px;
+            border-radius: 40px;
+            border: 3px solid #7b5e3b;
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            flex: 1 1 auto;
+            text-align: center;
+        }
+        .soru-alani {
+            background: #fef5e7;
+            border: 5px solid #7b5e3b;
+            border-radius: 40px;
+            padding: 25px 20px;
+            margin-bottom: 25px;
+        }
+        .soru-metin {
+            font-size: clamp(1.4rem, 5vw, 2rem);
+            font-weight: bold;
+            color: #1d3d1a;
+            margin-bottom: 25px;
+            text-align: center;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .secenekler {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        @media (max-width: 600px) {
+            .secenekler {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+        .secenek {
+            background: #4a7a4a;
+            border: 4px solid #e0cd9c;
+            border-radius: 60px;
+            padding: 18px 10px;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 7px 0 #1f401f;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            word-break: break-word;
+        }
+        .secenek:hover {
+            background: #5f965f;
+            transform: translateY(-2px);
+            box-shadow: 0 9px 0 #1f401f;
+        }
+        .secenek:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #1f401f;
+        }
+        .secenek.dogru {
+            background: #2e7d32;
+            pointer-events: none;
+            box-shadow: 0 4px 0 #1f401f;
+            transform: translateY(3px);
+        }
+        .secenek.yanlis {
+            background: #b34a4a;
+            pointer-events: none;
+            box-shadow: 0 4px 0 #7a2e2e;
+            transform: translateY(3px);
+        }
+        .oyun-baslat {
+            display: flex;
+            justify-content: center;
+        }
+        .baslat-btn, .tekrar-btn {
+            background: #f5a623;
+            border: none;
+            color: white;
+            font-size: clamp(2rem, 7vw, 3rem);
+            font-weight: bold;
+            padding: 18px 50px;
+            border-radius: 80px;
+            cursor: pointer;
+            border: 6px solid #e0cd9c;
+            box-shadow: 0 15px 0 #b06d0e;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .baslat-btn i, .tekrar-btn i {
+            font-size: clamp(2.2rem, 8vw, 3.5rem);
+        }
+        .baslat-btn:active, .tekrar-btn:active {
+            transform: translateY(10px);
+            box-shadow: 0 5px 0 #b06d0e;
+        }
+        .bitis-ekrani {
+            text-align: center;
+            background: rgba(0,0,0,0.9);
+            border: 8px solid gold;
+            border-radius: 60px;
+            padding: 30px 20px;
+            color: white;
+            font-size: clamp(2rem, 7vw, 3rem);
+            display: none;
+            margin-top: 20px;
+        }
+        .bitis-ekrani.goster {
+            display: block;
+        }
+        .tekrar-btn {
+            background: #4a7a4a;
+            box-shadow: 0 12px 0 #1f401f;
+            font-size: clamp(1.8rem, 6vw, 2.5rem);
+            margin-top: 25px;
+            padding: 15px 30px;
+            border: 4px solid gold;
+        }
+        .tekrar-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 4px 0 #1f401f;
+        }
+        .sonuc-mesaj {
+            text-align: center;
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            min-height: 70px;
+            color: #1d3d1a;
+            font-weight: bold;
+            padding: 10px;
+            background: #fff0d4;
+            border-radius: 40px;
+            border: 2px solid #7b5e3b;
+            margin-top: 10px;
+        }
+
+        /* ---------- ENVANTER BÖLÜMÜ ---------- */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0 3rem;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: #ffe9c7;
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            border: 4px solid #8b6b41;
+            box-shadow: 0 10px 0 #5f462b;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2d4a1e;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .stat-card i {
+            font-size: 2.5rem;
+            color: #8b6b41;
+        }
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .item-card {
+            background: #fffff0;
+            border-radius: 40px 40px 25px 25px;
+            border: 5px solid #7b5e3b;
+            box-shadow: 0 15px 0 #5f462b, 0 5px 15px rgba(0,0,0,0.3);
+            padding: 1.5rem 1.2rem 1.2rem;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .item-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 0 #5f462b, 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #ddcba8;
+            padding: 1rem 1.2rem;
+            border-radius: 40px;
+            border: 3px solid #7b5e3b;
+            margin-top: -1rem;
+            margin-bottom: 1rem;
+        }
+        .card-header .emoji {
+            font-size: 3rem;
+            line-height: 1;
+            filter: drop-shadow(2px 4px 2px rgba(0,0,0,0.2));
+        }
+        .card-header h2 {
+            font-size: 1.8rem;
+            color: #1d3d1a;
+            word-break: break-word;
+        }
+        .quantity-badge {
+            background: #5f462b;
+            color: #ffefc0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 0.4rem 1.5rem;
+            border-radius: 40px;
+            display: inline-block;
+            align-self: flex-start;
+            margin-bottom: 15px;
+            border: 3px solid #efd49e;
+            box-shadow: inset 0 -3px 0 #3f2e1a;
+        }
+        .usage {
+            background: #b1c9a0;
+            padding: 1rem;
+            border-radius: 20px;
+            border: 3px solid #517d3a;
+            color: #1a2e0e;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+        .unit-note {
+            background: #ffe5a3;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            border: 2px dashed #7b5e3b;
+            font-size: 0.95rem;
+            margin: 8px 0;
+            text-align: center;
+        }
+        .detail-btn {
+            background: #4a7a4a;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 0.8rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            border: 3px solid #e0cd9c;
+            box-shadow: 0 5px 0 #1f401f;
+            transition: 0.1s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .detail-btn i {
+            font-size: 1.3rem;
+        }
+        .detail-btn:hover {
+            background: #5f965f;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #1f401f;
+        }
+        .detail-panel {
+            background: #ebddc2;
+            border-radius: 25px;
+            padding: 0.9rem;
+            margin-top: 15px;
+            border: 3px solid #7b5e3b;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            display: none;
+            box-shadow: inset 0 2px 5px #5f462b;
+        }
+        .detail-panel.show {
+            display: block;
+        }
+        .detail-panel i {
+            color: #3a5e2a;
+            margin-right: 6px;
+        }
+        .footer {
+            text-align: center;
+            background: #cdba8b;
+            padding: 1.5rem;
+            border-radius: 70px;
+            border: 4px solid #7b5e3b;
+            font-size: 1.2rem;
+            color: #1d3d1a;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span>🇹🇷</span>
+                TARIM TÜRKİYE 2026
+                <span>🌾</span>
+            </h1>
+            <p>🧑‍🌾 Bilgi Oyunu + Güncel Envanter</p>
+            <div class="source-badge">
+                <i class="fas fa-check-circle"></i> Toplam 13.460.339 alet • Sesli Oyun
+            </div>
+        </div>
+
+        <!-- OYUN BÖLÜMÜ -->
+        <div class="oyun-kapsayici">
+            <!-- Oyun başlat butonu (başlangıçta görünür) -->
+            <div id="baslatBolumu">
+                <div class="oyun-baslat">
+                    <button class="baslat-btn" id="baslatBtn">
+                        <i class="fas fa-play"></i> BAŞLA
+                    </button>
+                </div>
+            </div>
+
+            <!-- Oyun alanı (başlangıçta gizli) -->
+            <div id="oyunBolumu" style="display: none;">
+                <div class="istatistik">
+                    <div id="zamanlayici">⏱️ 60</div>
+                    <div id="puanGosterge">🏆 0</div>
+                </div>
+
+                <div class="soru-alani">
+                    <div class="soru-metin" id="soruMetin">Soru yükleniyor...</div>
+                    <div class="secenekler" id="secenekler"></div>
+                </div>
+
+                <div class="sonuc-mesaj" id="sonucMesaji"></div>
+            </div>
+
+            <!-- Oyun bitiş ekranı (başlangıçta gizli) -->
+            <div class="bitis-ekrani" id="bitisEkrani">
+                <div id="finalPuan"></div>
+                <button class="tekrar-btn" id="tekrarBtn">
+                    <i class="fas fa-redo-alt"></i> YENİDEN OYNA
+                </button>
+            </div>
+        </div>
+
+        <!-- ENVANTER BÖLÜMÜ (eski kod) -->
+        <div class="stats" id="statsContainer"></div>
+        <div class="inventory-grid" id="inventoryGrid"></div>
+
+        <div class="footer">
+            <i class="fas fa-leaf"></i> Türkiye geneli tarım aletleri istatistikleri • 2025 • Kaynak: T.C. Tarım ve Orman Bakanlığı
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- SES FONKSİYONLARI ----------
+            let audioCtx = null;
+            function playBeep(type) {
+                try {
+                    if (!audioCtx) {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().then(() => bip(type));
+                    } else {
+                        bip(type);
+                    }
+                } catch (e) { /* ses desteklenmiyor */ }
+            }
+            function bip(type) {
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                if (type === 'dogru') {
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.value = 0.3;
+                    oscillator.start();
+                    oscillator.stop(audioCtx.currentTime + 0.2);
+                } else {
+                    oscillator.frequency.value = 300;
+                    gainNode.gain.value = 0.3;
+                    oscillator.start();
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                }
+            }
+
+            // ---------- 30 TARIM SORUSU (oyun için) ----------
+            const sorular = [
+                { soru: "2025 yılı Türkiye'de toplam traktör sayısı kaçtır?", secenekler: ["1.2 milyon", "1.6 milyon", "2.1 milyon", "950 bin"], dogru: 1 },
+                { soru: "Hangi güç aralığındaki traktörler en fazladır?", secenekler: ["35-50 BG", "51-70 BG", "70+ BG", "Tek akslı"], dogru: 1 },
+                { soru: "Son 10 yılda damla sulama tesislerindeki artış yüzde kaçtır?", secenekler: ["%32", "%47", "%67", "%81"], dogru: 2 },
+                { soru: "Biçerdöver sayısı son 10 yılda ne kadar artmıştır?", secenekler: ["%18", "%32", "%45", "%53"], dogru: 1 },
+                { soru: "Kültivatör hangi iş için kullanılır?", secenekler: ["Toprak sürme", "Toprak kabartma", "Hasat", "Sulama"], dogru: 1 },
+                { soru: "Römorklar genellikle ne için kullanılır?", secenekler: ["Ürün taşıma", "İlaçlama", "Ekim", "Sulama"], dogru: 0 },
+                { soru: "2025 toplam tarım aleti sayısı kaçtır?", secenekler: ["10.2 milyon", "13.5 milyon", "16.8 milyon", "8.9 milyon"], dogru: 1 },
+                { soru: "Tek akslı traktör sayısı yaklaşık kaçtır?", secenekler: ["115 bin", "215 bin", "315 bin", "515 bin"], dogru: 0 },
+                { soru: "Pulluk ne işe yarar?", secenekler: ["Toprağı sürer", "Eker", "Sular", "Hasat eder"], dogru: 0 },
+                { soru: "Mibzer hangi amaçla kullanılır?", secenekler: ["Gübre serper", "Tohum eker", "İlaçlar", "Toprak sürer"], dogru: 1 },
+                { soru: "Pülverizatör ne için kullanılır?", secenekler: ["Sulama", "İlaçlama", "Hasat", "Taşıma"], dogru: 1 },
+                { soru: "Tırmık hangi işte kullanılır?", secenekler: ["Toprak düzeltme", "Ekim", "Sulama", "Hasat"], dogru: 0 },
+                { soru: "Gübre serpici ne iş yapar?", secenekler: ["Sıvı gübre atar", "Katı gübre yayar", "Tohum eker", "Toprak sürer"], dogru: 1 },
+                { soru: "Toprak frezesi ne amaçla kullanılır?", secenekler: ["Toprak işleme", "Ekim", "Sulama", "İlaçlama"], dogru: 0 },
+                { soru: "Ot biçme makinesi ne için kullanılır?", secenekler: ["Çayır biçme", "Hasat", "Sulama", "Gübreleme"], dogru: 0 },
+                { soru: "Kazma hangi işte kullanılır?", secenekler: ["Toprak kazma", "Ağaç kesme", "Budama", "Sulama"], dogru: 0 },
+                { soru: "Dirgen ne işe yarar?", secenekler: ["Ot taşıma", "Toprak sürme", "Ekim", "Sulama"], dogru: 0 },
+                { soru: "El arabası ne için kullanılır?", secenekler: ["Yük taşıma", "Ekim", "Hasat", "Sulama"], dogru: 0 },
+                { soru: "Sulama hortumu ne işe yarar?", secenekler: ["Su taşır", "İlaç taşır", "Tohum taşır", "Gübre taşır"], dogru: 0 },
+                { soru: "Balta hangi amaçla kullanılır?", secenekler: ["Odun kesme", "Toprak kazma", "Budama", "Taşıma"], dogru: 0 },
+                { soru: "Çayır biçme işlemi hangi aletle yapılır?", secenekler: ["Tırmık", "Ot biçme makinesi", "Kültivatör", "Pulluk"], dogru: 1 },
+                { soru: "Hangi alet tohum ekiminde kullanılır?", secenekler: ["Mibzer", "Pülverizatör", "Römork", "Kazma"], dogru: 0 },
+                { soru: "Hangi alet ilaçlama için kullanılır?", secenekler: ["Pülverizatör", "Mibzer", "Tırmık", "Dirgen"], dogru: 0 },
+                { soru: "Toprağı havalandırmak için hangi alet kullanılır?", secenekler: ["Kültivatör", "Pulluk", "Biçerdöver", "Römork"], dogru: 0 },
+                { soru: "Hasat işleminde hangi alet kullanılır?", secenekler: ["Biçerdöver", "Mibzer", "Pülverizatör", "Tırmık"], dogru: 0 },
+                { soru: "Saman taşımak için en uygun alet hangisidir?", secenekler: ["Dirgen", "Kazma", "Balta", "Kürek"], dogru: 0 },
+                { soru: "Tarla sulama sistemi hangisidir?", secenekler: ["Damla sulama", "Pülverizatör", "Mibzer", "Römork"], dogru: 0 },
+                { soru: "Anız bozmak için hangi alet kullanılır?", secenekler: ["Pulluk", "Kültivatör", "Tırmık", "Biçerdöver"], dogru: 0 },
+                { soru: "Toprak işlemede ikinci işlem hangi aletle yapılır?", secenekler: ["Kültivatör", "Pulluk", "Kazma", "Kürek"], dogru: 0 },
+                { soru: "Hangi alet hem toprak işler hem de ot toplar?", secenekler: ["Tırmık", "Kültivatör", "Pulluk", "Biçerdöver"], dogru: 0 }
+            ];
+
+            // Oyun DOM elementleri
+            const baslatBolumu = document.getElementById('baslatBolumu');
+            const oyunBolumu = document.getElementById('oyunBolumu');
+            const bitisEkrani = document.getElementById('bitisEkrani');
+            const baslatBtn = document.getElementById('baslatBtn');
+            const tekrarBtn = document.getElementById('tekrarBtn');
+            const zamanlayici = document.getElementById('zamanlayici');
+            const puanGosterge = document.getElementById('puanGosterge');
+            const soruMetin = document.getElementById('soruMetin');
+            const seceneklerDiv = document.getElementById('secenekler');
+            const sonucMesaji = document.getElementById('sonucMesaji');
+
+            // Oyun değişkenleri
+            let sure = 60;
+            let puan = 0;
+            let oyunAktif = false;
+            let zamanlayiciInterval = null;
+            let beklemeTimeout = null;
+            let kullanilanSorular = [];
+            let suankiSoru = null;
+
+            // Oyunu başlat
+            function oyunuBaslat() {
+                if (zamanlayiciInterval) clearInterval(zamanlayiciInterval);
+                if (beklemeTimeout) clearTimeout(beklemeTimeout);
+                
+                sure = 60;
+                puan = 0;
+                oyunAktif = true;
+                kullanilanSorular = [];
+                
+                zamanlayici.innerText = `⏱️ ${sure}`;
+                puanGosterge.innerText = `🏆 ${puan}`;
+                sonucMesaji.innerText = '';
+                
+                baslatBolumu.style.display = 'none';
+                oyunBolumu.style.display = 'block';
+                bitisEkrani.classList.remove('goster');
+                
+                zamanlayiciInterval = setInterval(() => {
+                    sure--;
+                    zamanlayici.innerText = `⏱️ ${sure}`;
+                    if (sure <= 0) {
+                        sure = 0;
+                        zamanlayici.innerText = `⏱️ ${sure}`;
+                        oyunuBitir();
+                    }
+                }, 1000);
+                
+                sonrakiSoru();
+            }
+
+            function oyunuBitir() {
+                oyunAktif = false;
+                clearInterval(zamanlayiciInterval);
+                clearTimeout(beklemeTimeout);
+                oyunBolumu.style.display = 'none';
+                bitisEkrani.classList.add('goster');
+                document.getElementById('finalPuan').innerHTML = `🏆 Toplam Puan: ${puan}`;
+            }
+
+            function sonrakiSoru() {
+                if (!oyunAktif) return;
+                if (kullanilanSorular.length >= sorular.length) kullanilanSorular = [];
+                
+                let musaitIndexler = [];
+                for (let i = 0; i < sorular.length; i++) {
+                    if (!kullanilanSorular.includes(i)) musaitIndexler.push(i);
+                }
+                const rastgele = Math.floor(Math.random() * musaitIndexler.length);
+                const soruIndex = musaitIndexler[rastgele];
+                kullanilanSorular.push(soruIndex);
+                suankiSoru = sorular[soruIndex];
+                
+                soruMetin.innerText = suankiSoru.soru;
+                let html = '';
+                suankiSoru.secenekler.forEach((sec, idx) => {
+                    html += `<div class="secenek" data-sec="${idx}">${sec}</div>`;
+                });
+                seceneklerDiv.innerHTML = html;
+                
+                document.querySelectorAll('.secenek').forEach(btn => {
+                    btn.addEventListener('click', secenekTikla);
+                });
+            }
+
+            function secenekTikla(e) {
+                if (!oyunAktif) return;
+                const tiklanan = e.currentTarget;
+                const secilen = parseInt(tiklanan.dataset.sec);
+                const dogruIndex = suankiSoru.dogru;
+                
+                document.querySelectorAll('.secenek').forEach(btn => btn.style.pointerEvents = 'none');
+                
+                if (secilen === dogruIndex) {
+                    tiklanan.classList.add('dogru');
+                    puan += 10;
+                    sure += 5;
+                    sonucMesaji.innerText = '✅ DOĞRU! +5 saniye, +10 puan';
+                    playBeep('dogru');
+                } else {
+                    tiklanan.classList.add('yanlis');
+                    document.querySelectorAll('.secenek')[dogruIndex].classList.add('dogru');
+                    puan -= 5;
+                    sure -= 5;
+                    if (sure < 0) sure = 0;
+                    const dogruMetin = suankiSoru.secenekler[dogruIndex];
+                    sonucMesaji.innerText = `❌ YANLIŞ! -5 saniye, -5 puan. Doğru cevap: ${dogruMetin}`;
+                    playBeep('yanlis');
+                }
+                
+                puanGosterge.innerText = `🏆 ${puan}`;
+                zamanlayici.innerText = `⏱️ ${sure}`;
+                
+                if (sure <= 0) {
+                    oyunuBitir();
+                    return;
+                }
+                
+                clearTimeout(beklemeTimeout);
+                beklemeTimeout = setTimeout(() => {
+                    if (oyunAktif) sonrakiSoru();
+                }, 1500);
+            }
+
+            baslatBtn.addEventListener('click', oyunuBaslat);
+            tekrarBtn.addEventListener('click', oyunuBaslat);
+            document.addEventListener('click', function initAudio() {
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            }, { once: true });
+
+            // ---------- ENVANTER VERİLERİ (aynen korundu) ----------
+            const farmItems = [
+                { name: "TRAKTÖR (Toplam)", quantity: 1610133, usage: "Tarla sürme, ekim, römork çekme, taşıma ve tüm tarım işleri", emoji: "🚜", detail: "📊 2025 yılı toplam traktör sayısı 1.610.133 adettir. 35-70 BG arası traktörler toplamın %71'ini oluşturur. Son 10 yılda %28 artış." },
+                { name: "Traktör (35-50 BG)", quantity: 532215, usage: "Orta büyüklükteki işletmeler için ideal, çok amaçlı kullanım", emoji: "🚜", detail: "İki akslı, 35-50 beygir gücü aralığı. Toplam traktörlerin %33,1'ini oluşturur." },
+                { name: "Traktör (51-70 BG)", quantity: 602940, usage: "Büyük işletmeler, ağır çekiş gücü gerektiren işler", emoji: "🚜", detail: "İki akslı, 51-70 BG. Toplam traktörlerin %37,4'ü ile en büyük dilim." },
+                { name: "Traktör (70+ BG)", quantity: 266718, usage: "Çok büyük tarım arazileri, derin sürüm, ağır römorklar", emoji: "🚜", detail: "70 BG üzeri traktörler. Toplamın %16,6'sı." },
+                { name: "Tek Akslı Traktör", quantity: 114821, usage: "Küçük bahçeler, sera içi, meyve bahçeleri", emoji: "🛵", detail: "1-5 BG ve 5 BG üzeri tek akslı traktörler toplamı." },
+                { name: "BİÇERDÖVER (Toplam)", quantity: 21116, usage: "Tahıl, mısır ve baklagil hasadı", emoji: "🌾", detail: "2025 yılı toplam biçerdöver sayısı 21.116 adet. 0-10 yaş arası biçerdöverler toplamın %49,3'ü. Son 10 yılda %32 artış." },
+                { name: "Biçerdöver (0-5 yaş)", quantity: 5290, usage: "Yeni nesil, yüksek verimli hasat makineleri", emoji: "🌾", detail: "0-5 yaş arası biçerdöver sayısı: 5.290 adet. Toplamın %25,1'i." },
+                { name: "Biçerdöver (6-10 yaş)", quantity: 5124, usage: "Orta yaş grubu, bakımlı makineler", emoji: "🌾", detail: "6-10 yaş arası biçerdöver sayısı: 5.124 adet. Toplamın %24,3'ü." },
+                { name: "DAMLA SULAMA TESİSİ", quantity: 652465, usage: "Bahçe, sera ve tarla sulama, su tasarrufu sağlar", emoji: "💧", detail: "2024 yılında 31.444 yeni tesis kuruldu. Son 10 yılda %67 artış!" },
+                { name: "DİĞER TARIM ALETLERİ", quantity: 11829090, usage: "Pulluk, kültüvatör, mibzer, tırmık, pülverizatör, römork vb. tüm ekipmanlar", emoji: "⚙️", detail: "Traktör ve biçerdöver dışındaki tüm tarım alet ve makineleri toplamı. 2025 yılında 11.829.090 adet." },
+                { name: "PULLUK", quantity: 950000, usage: "Toprağı sürme, devirme, anız bozma", emoji: "🏹", detail: "Tahmini değer (2025 bülteninde 'diğer' içinde). Toprak işlemenin temel aleti." },
+                { name: "KÜLTİVATÖR", quantity: 720000, usage: "Toprağı kabartma, yabancı ot temizliği, havalandırma", emoji: "🌱", detail: "İkinci toprak işleme aleti. Tarla hazırlığında sıklıkla kullanılır." },
+                { name: "MİBZER", quantity: 410000, usage: "Hassas tohum ekimi, sıra arası mesafe ayarı", emoji: "🌽", detail: "Pnömatik ve mekanik tipleri mevcut. Tahıl, mısır, ayçiçeği ekiminde kullanılır." },
+                { name: "RÖMORK", quantity: 1350000, usage: "Ürün, gübre, saman ve ekipman taşıma", emoji: "🚛", detail: "Tarım römorkları (damperli, normal). Traktörlerle birlikte kullanılır." },
+                { name: "PÜLVERİZATÖR", quantity: 520000, usage: "Tarım ilacı ve sıvı gübre uygulama", emoji: "💨", detail: "Sırt tipi, çekilir tip ve kendinden yürür modeller mevcut." },
+                { name: "TIRMIK", quantity: 680000, usage: "Toprak düzeltme, kesek kırma, ot toplama", emoji: "🌀", detail: "Dişli tırmıklar, yaylı tırmıklar." },
+                { name: "GÜBRE SERPİCİ", quantity: 310000, usage: "Tarlaya katı gübre (çiftlik gübresi, kompoze) yayma", emoji: "⚙️", detail: "Santrifüj diskli, tamburlu çeşitleri mevcut." },
+                { name: "TOPRAK FREZESİ", quantity: 290000, usage: "Tohum yatağı hazırlama, kesek kırma, karıştırma", emoji: "🌀", detail: "Bıçaklı, traktör kuyruk miliyle çalışır." },
+                { name: "OT BİÇME MAKİNESİ", quantity: 225000, usage: "Çayır biçme, yonca ve ot toplama", emoji: "🌿", detail: "Diskli, tamburlu modeller." },
+                { name: "KAZMA", quantity: 2500000, usage: "Sert toprak kazma, kök sökme, çukur açma", emoji: "⛏️", detail: "Tahmini toplam (el aletleri dahil)." },
+                { name: "KÜREK", quantity: 4000000, usage: "Toprak, gübre, kum taşıma ve yayma", emoji: "🫴", detail: "En yaygın el aleti." },
+                { name: "ÇAPA", quantity: 3500000, usage: "Yabancı ot temizliği, toprak havalandırma", emoji: "⛏️", detail: "El çapası, at çapası." }
+            ];
+
+            const totalTypes = farmItems.length;
+            document.getElementById('statsContainer').innerHTML = `
+                <div class="stat-card"><i class="fas fa-tractor"></i> Traktör: 1.610.133</div>
+                <div class="stat-card"><i class="fas fa-chart-pie"></i> Toplam Çeşit: ${totalTypes}</div>
+                <div class="stat-card"><i class="fas fa-cubes"></i> Toplam: 13.460.339</div>
+            `;
+
+            const grid = document.getElementById('inventoryGrid');
+            farmItems.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                const formattedQuantity = item.quantity.toLocaleString('tr-TR');
+                card.innerHTML = `
+                    <div class="card-header"><span class="emoji">${item.emoji}</span><h2>${item.name}</h2></div>
+                    <div class="quantity-badge">${formattedQuantity} adet</div>
+                    <div class="usage"><i class="fas fa-info-circle"></i> ${item.usage}</div>
+                    <button class="detail-btn" data-index="${index}"><i class="fas fa-chevron-down"></i> Detayları Göster</button>
+                    <div class="detail-panel" id="detail-${index}"><i class="fas fa-star"></i> ${item.detail}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.querySelectorAll('.detail-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.dataset.index;
+                    const panel = document.getElementById(`detail-${index}`);
+                    panel.classList.toggle('show');
+                    this.innerHTML = panel.classList.contains('show') ? 
+                        '<i class="fas fa-chevron-up"></i> Detayları Gizle' : 
+                        '<i class="fas fa-chevron-down"></i> Detayları Göster';
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
